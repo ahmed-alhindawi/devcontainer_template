@@ -1,0 +1,48 @@
+{
+    "build": {
+        "context": "..",
+        "dockerfile": "Dockerfile",
+        "options": [
+            "--security-opt",
+            "label=disable"
+        ]
+    },
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "workspaceFolder": "/workspace",
+    "containerEnv": {
+        "PYTHONPATH": "/workspace/src",
+    },
+    "mounts": [
+        "type=volume,source=uv-cache,target=/root/.cache/uv",
+        "type=bind,source=/mnt/nas,target=/mnt,bind-propagation=rslave"
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "GitHub.copilot",
+                "charliermarsh.ruff",
+                "ms-python.python",
+                "ms-toolsai.datawrangler",
+                "ms-python.debugpy",
+                "ms-toolsai.jupyter"
+            ]
+        }
+    },
+    "privileged": true,
+    "runArgs": [
+        "--device=nvidia.com/gpu=all",
+        "--security-opt=label=disable",
+        "--shm-size=32g",
+        "--pids-limit=-1",
+        "--env=DISPLAY=${localEnv:DISPLAY}",
+        "--env=WAYLAND_DISPLAY=${localEnv:WAYLAND_DISPLAY}",
+        "--env=XDG_RUNTIME_DIR=/tmp/runtime-dir",
+        "--volume=${localEnv:XDG_RUNTIME_DIR}/${localEnv:WAYLAND_DISPLAY}:/tmp/runtime-dir/${localEnv:WAYLAND_DISPLAY}:ro",
+        "--volume=/tmp/.X11-unix:/tmp/.X11-unix:ro"
+    ],
+    // Set VS Code to use root
+    "containerUser": "root",
+    "remoteUser": "root",
+    "updateRemoteUserUID": false,
+    "shutdownAction": "none"
+}
